@@ -100,3 +100,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     return true;
 }
+
+// RGB Matrix Indicators ====================================
+#ifdef RGB_MATRIX_ENABLE
+
+// Define which LED index you want to use for mode indication
+#define MODE_INDICATOR_LED 26 // Q key
+
+bool rgb_matrix_indicators_user(void) {
+    // Only modify RGB when Windows mode is enabled
+    if (user_config.is_win_mode) {
+        // Windows mode - override with Blue color
+        rgb_matrix_set_color(MODE_INDICATOR_LED, 0x00, 0x7F, 0xFF); // Blue
+    }
+    // When in Mac mode, don't modify any RGB - let the normal RGB effects continue
+
+    return true;
+}
+
+#endif
