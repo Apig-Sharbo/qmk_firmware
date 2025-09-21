@@ -23,16 +23,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL, KC_LALT, KC_LGUI,                            KC_SPC,                                   KC_RCTL, MO(1),   KC_LEFT,         KC_DOWN, KC_RGHT
     ),
     [1] = LAYOUT(
-        KC_GRV,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_DEL,
-        _______, TG_MACWIN, KC_UP,   _______, _______, _______, KC_CALC, _______, KC_INS,  _______, KC_PSCR, KC_SCRL, KC_PAUS, _______,
-        KC_CAPS, KC_LEFT, KC_DOWN, KC_RGHT, _______, _______, _______, _______, _______, _______, KC_HOME, KC_PGUP,          _______,
-        _______,          _______, _______, _______, _______, _______, NK_TOGG, _______,   MO(2), KC_END,  KC_PGDN, KC_VOLU, KC_MUTE,
-        _______, _______, _______,                           MO(3),                    KC_MPLY, _______, KC_MPRV, KC_VOLD, KC_MNXT
+        KC_GRV,   KC_F1,    KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_DEL,
+        _______, TG_MACWIN, _______, _______, _______, _______, KC_CALC, _______, KC_INS,  _______, KC_PSCR, KC_SCRL, KC_PAUS, _______,
+        KC_CAPS, _______,   SOCDTOG, _______, _______, _______, _______, _______, _______, _______, KC_HOME, KC_PGUP,          _______,
+        _______,            _______, _______, _______, _______, _______, NK_TOGG, _______,   MO(2), KC_END,  KC_PGDN, KC_VOLU, KC_MUTE,
+        _______, _______,   _______,                           MO(3),                    KC_MPLY, _______, KC_MPRV, KC_VOLD, KC_MNXT
     ),
     [2] = LAYOUT(
         _______, KC_F13,  KC_F14,  KC_F15,  KC_F16,  KC_F17,  KC_F18,   KC_F19, KC_F20,   KC_F21, KC_F22,  KC_F23,  KC_F24,  KC_DEL,
-        _______, RGB_TOG, _______, RGB_HUI, RGB_HUD, RGB_SAI, RGB_SAD, RGB_VAI, RGB_VAD, RGB_MOD, _______, _______, _______, QK_BOOT,
-        _______, _______, _______, _______, _______, _______, _______, _______, RGB_SPI, RGB_SPD, _______, _______,          EE_CLR,
+        _______, RM_TOGG, _______, RM_HUEU, RM_HUED, RM_SATU, RM_SATD, RM_VALU, RM_VALD, RM_NEXT, _______, _______, _______, QK_BOOT,
+        _______, _______, _______, _______, _______, _______, _______, _______, RM_SPDU, RM_SPDD, _______, _______,          EE_CLR,
         _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
         _______, _______, _______,                            _______,                   _______, _______, _______, _______, _______
     ),
@@ -106,8 +106,15 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 // Define which LED index you want to use for mode indication
 #define MODE_INDICATOR_LED 26 // Q key
+#define SOCD_MODE_LED 38 // S key
 
 bool rgb_matrix_indicators_user(void) {
+
+    // SOCD mode indicator
+    if (socd_cleaner_enabled) {
+        rgb_matrix_set_color(SOCD_MODE_LED, 0x00, 0x7F, 0xFF); // Blue
+    }
+
     // Only modify RGB when Windows mode is enabled
     if (user_config.is_win_mode) {
         // Windows mode - override with Blue color
@@ -119,3 +126,8 @@ bool rgb_matrix_indicators_user(void) {
 }
 
 #endif
+
+// SOCD configuration
+socd_cleaner_t socd_opposing_pairs[] = {
+  {{KC_A, KC_D}, SOCD_CLEANER_LAST},
+};
