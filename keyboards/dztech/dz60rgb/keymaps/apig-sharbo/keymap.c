@@ -9,6 +9,7 @@ typedef union {
     uint32_t raw;
     struct {
         bool is_win_mode;
+        bool is_socd_enabled;
     };
 } user_config_t;
 
@@ -53,19 +54,33 @@ void keyboard_post_init_user(void) {
     // If EEPROM is fresh/uninitialized, set defaults
     if (user_config.raw == 0) {
         user_config.is_win_mode = false; // Default to Mac
+        user_config.is_socd_enabled = false;
         eeconfig_update_user(user_config.raw);
     }
+
+    // Apply saved SOCD state to the module
+    socd_cleaner_enabled = user_config.is_socd_enabled;
 }
 
 // 5. EEPROM Initialization (optional safety)
 void eeconfig_init_user(void) {
     user_config.raw = 0;
     user_config.is_win_mode = false;
+    user_config.is_socd_enabled = false;
     eeconfig_update_user(user_config.raw);
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case SOCDTOG: // SOCD toggle from module
+            if (record->event.pressed) {
+                // Update our EEPROM state to match the module's state
+                // (the module already toggled socd_cleaner_enabled)
+                user_config.is_socd_enabled = socd_cleaner_enabled;
+                eeconfig_update_user(user_config.raw);
+            }
+            return true; // Let module handle the actual toggling
+
         case TG_MACWIN: // Your toggle hotkey
             if (record->event.pressed) {
                 // Toggle the mode in the config struct
